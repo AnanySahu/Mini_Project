@@ -1,27 +1,80 @@
-import React from 'react';
-import Link from 'next/link';
-import { AiOutlineShopping } from 'react-icons/ai'
+import Link from "next/link";
+import { useContext } from "react";
+import { AuthContext } from "../utils/authContext";
+import React from "react";
 
-import { Cart } from './';
-import { useStateContext} from '../context/StateContext';
-
-const Navbar = () => {
-  const { showCart, setShowCart, totalQuantities } = useStateContext();
+export default function Navbar() {
+  const { user, logout } = useContext(AuthContext);
 
   return (
-    <div className="navbar-container">
-      <p className="logo">
-        <Link href="/">JSM Headphones</Link>
-      </p>
+    <nav style={styles.navbar}>
+      <div style={styles.left}>
+        <Link href="/" style={styles.brand}>
+          Buzz Store 🎧
+        </Link>
+      </div>
 
-      <button type="button" className="cart-icon" onClick={() => setShowCart(true)}>
-        <AiOutlineShopping />
-        <span className="cart-item-qty">{totalQuantities}</span>
-      </button>
+      <div style={styles.right}>
+        <Link href="/cart" style={styles.link}>
+          🛒 Cart
+        </Link>
 
-      {showCart && <Cart />}
-    </div>
-  )
+        {!user && (
+          <>
+            <Link href="/signup" style={styles.link}>
+              Signup
+            </Link>
+            <Link href="/login" style={styles.link}>
+              Login
+            </Link>
+          </>
+        )}
+
+        {user && (
+          <>
+            <span style={{ ...styles.link, fontWeight: "600" }}>
+              👋 {user.username}
+            </span>
+            <span style={{ ...styles.link, color: "red" }} onClick={logout}>
+              Logout
+            </span>
+          </>
+        )}
+      </div>
+    </nav>
+  );
 }
 
-export default Navbar
+const styles = {
+  navbar: {
+    display: "flex",
+    justifyContent: "space-between",
+    padding: "15px 35px",
+    background: "#ffffff",
+    borderBottom: "1px solid #e0e0e0",
+    alignItems: "center",
+    position: "sticky",
+    top: 0,
+    zIndex: 1000
+  },
+  left: {
+    fontSize: "20px",
+    fontWeight: "bold",
+  },
+  brand: {
+    textDecoration: "none",
+    color: "black",
+  },
+  right: {
+    display: "flex",
+    alignItems: "center",
+    gap: "20px",
+  },
+  link: {
+    cursor: "pointer",
+    textDecoration: "none",
+    color: "black",
+    fontSize: "15px",
+    transition: "0.2s",
+  },
+};

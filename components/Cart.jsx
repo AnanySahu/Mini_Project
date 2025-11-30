@@ -23,13 +23,17 @@ const Cart = () => {
       body: JSON.stringify(cartItems),
     });
 
-    if(response.statusCode === 500) return;
-    
-    const data = await response.json();
+   if(response.status === 500) {
+  console.error("Stripe Failed");
+  return;
+}
 
-    toast.loading('Redirecting...');
+const data = await response.json();
+console.log("Stripe session:", data);
 
-    stripe.redirectToCheckout({ sessionId: data.id });
+toast.loading('Redirecting...');
+stripe.redirectToCheckout({ sessionId: data.id });
+
   }
 
   return (
